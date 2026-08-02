@@ -1,0 +1,18 @@
+﻿# Gradle
+.gradle/
+build/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Local machine config
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db

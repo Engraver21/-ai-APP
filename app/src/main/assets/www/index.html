@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>知识点记忆助手</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div id="pageTitle">今日学习</div>
+        <div id="dateChip"></div>
+    </header>
+
+    <main id="main">
+        <!-- 今日 -->
+        <section id="screen-today" class="screen active">
+            <div class="plan-row">
+                <div>
+                    <label>学习分类</label>
+                    <select id="todayCat"></select>
+                </div>
+                <div>
+                    <label>每日新学</label>
+                    <input id="todayNew" type="number" min="1" max="500" value="20">
+                </div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box"><div class="num" id="stNew" style="color:var(--accent)">0</div><div class="label">待学新卡</div></div>
+                <div class="stat-box"><div class="num" id="stReview" style="color:var(--amber)">0</div><div class="label">待复习</div></div>
+                <div class="stat-box"><div class="num" id="stDone" style="color:var(--green)">0</div><div class="label">今日已完成</div></div>
+            </div>
+            <button class="btn big-btn" id="btnStart">开始学习</button>
+            <div class="checkin-row">
+                <button class="btn green" id="btnCheckin" style="flex:1">今日打卡</button>
+                <div class="streak" id="streakText"></div>
+            </div>
+            <div class="hint">看正面 → 回想答案 → 自评记忆程度，系统自动安排复习</div>
+        </section>
+
+        <!-- 管理 -->
+        <section id="screen-manage" class="screen">
+            <div class="search-row">
+                <input id="searchInput" placeholder="搜索知识点…">
+                <select id="manageCat"></select>
+            </div>
+            <div class="tool-row">
+                <button class="btn small" id="btnAdd">新增</button>
+                <button class="btn small secondary" id="btnImport">快捷导入</button>
+                <button class="btn small secondary" id="btnCats">分类管理</button>
+                <button class="btn small red" id="btnDelete">删除</button>
+            </div>
+            <div id="cardList"></div>
+            <div class="count-line" id="cardCount"></div>
+        </section>
+
+        <!-- 统计 -->
+        <section id="screen-stats" class="screen">
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="chart-card">
+                <h4>最近 14 天学习量</h4>
+                <div class="sub" id="barSub"></div>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>遗忘曲线（FSRS 记忆算法）</h4>
+                <div class="sub" id="curveSub"></div>
+                <canvas id="curveChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 同步 -->
+        <section id="screen-sync" class="screen">
+            <div class="card sync-form">
+                <h3 style="margin-bottom:12px">账号同步</h3>
+                <div class="field"><input id="syncServer" placeholder="服务器地址，如 http://192.168.1.10:8000"></div>
+                <div class="field"><input id="syncUser" placeholder="用户名"></div>
+                <div class="field"><input id="syncPass" type="password" placeholder="密码"></div>
+                <div class="btn-row">
+                    <button class="btn secondary" id="btnRegister" style="flex:1">注册账号</button>
+                    <button class="btn" id="btnLogin" style="flex:1">登录</button>
+                    <button class="btn red" id="btnLogout" style="flex:1">退出登录</button>
+                </div>
+                <div class="sync-status" id="syncStatus"></div>
+                <button class="btn big-btn" id="btnSyncNow">立即同步</button>
+                <div class="hint">学习结束、导入或删除知识点时会自动同步。<br>需要先部署配套的同步服务器（sync_server.py）。</div>
+            </div>
+        </section>
+
+        <!-- 设置 -->
+        <section id="screen-settings" class="screen">
+            <div class="card">
+                <div class="settings-row">
+                    <span>每日新学上限</span>
+                    <input id="setNew" type="number" min="1" max="500" value="20">
+                </div>
+                <div class="settings-row">
+                    <span>每日复习上限</span>
+                    <input id="setReview" type="number" min="10" max="2000" value="100">
+                </div>
+                <button class="btn big-btn" id="btnSaveSettings">保存设置</button>
+            </div>
+            <div class="card">
+                <div class="about">知识点记忆助手 v1.0（安卓版）<br>间隔重复 · FSRS 记忆算法</div>
+            </div>
+        </section>
+
+        <!-- 抓取 -->
+        <section id="screen-grab" class="screen">
+            <div class="grab-tabs">
+                <button data-gtab="auto" class="active">自动抓取</button>
+                <button data-gtab="words">批量查词</button>
+                <button data-gtab="paste">粘贴整理</button>
+                <button data-gtab="ai">AI 生成</button>
+            </div>
+
+            <div id="gt-auto" class="gt-panel">
+                <div class="grow"><input id="gTopic" placeholder="想学什么？如：医学常识 / CAD快捷键命令"></div>
+                <div class="grow-row">
+                    <input id="gLimit" type="number" min="0" value="30" placeholder="条数(0=全部)">
+                    <button class="btn big-btn" id="gBtnAuto">自动抓取</button>
+                </div>
+                <div class="g-chips">
+                    <button data-topic="医学常识">医学常识</button>
+                    <button data-topic="英语四级单词">英语四级单词</button>
+                    <button data-topic="世界各国的首都">各国首都</button>
+                    <button data-topic="CAD快捷键命令">CAD快捷键</button>
+                </div>
+                <div class="hint">自动流程：内置题库 → DeepSeek AI 生成（需先在「AI 生成」填密钥）</div>
+            </div>
+
+            <div id="gt-words" class="gt-panel hidden">
+                <textarea id="gWords" placeholder="每行一个英文单词，如：&#10;abandon&#10;accept&#10;analyze"></textarea>
+                <button class="btn big-btn" id="gBtnWords">批量查词</button>
+            </div>
+
+            <div id="gt-paste" class="gt-panel hidden">
+                <textarea id="gPaste" placeholder="粘贴文本，支持三种写法：&#10;题目|答案&#10;问号结尾的题目，下一行是答案&#10;题目：答案"></textarea>
+                <button class="btn big-btn" id="gBtnPaste">整理</button>
+            </div>
+
+            <div id="gt-ai" class="gt-panel hidden">
+                <input id="gAiTopic" placeholder="AI 主题，如：初中英语重点语法">
+                <input id="gAiBase" placeholder="接口地址 https://api.deepseek.com">
+                <input id="gAiKey" type="password" placeholder="API 密钥">
+                <input id="gAiModel" placeholder="模型名 deepseek-v4-flash">
+                <div class="grow-row">
+                    <input id="gAiCount" type="number" min="1" max="100" value="20" placeholder="条数">
+                    <button class="btn secondary" id="gBtnSaveAi">保存设置</button>
+                    <button class="btn secondary" id="gBtnTestAi">测试连接</button>
+                    <button class="btn big-btn" id="gBtnAi">生成</button>
+                </div>
+                <div class="hint">密钥保存在本机；配置后傻瓜模式搜不到题库时也会自动用 AI 生成</div>
+            </div>
+
+            <div class="g-progress"><div class="g-progress-fill" id="gProgress"></div></div>
+            <div class="glog" id="gLog"></div>
+
+            <div class="grab-result">
+                <div class="gresult-head">
+                    <span id="gResultCount">0 条</span>
+                    <select id="gImportCat"></select>
+                    <button class="btn small" id="gBtnImport">导入知识库</button>
+                    <button class="btn small secondary" id="gBtnExport">导出 CSV</button>
+                    <button class="btn small red" id="gBtnClear">清空</button>
+                </div>
+                <div id="gResultList"></div>
+            </div>
+        </section>
+    </main>
+
+    <nav id="tabbar">
+        <button data-tab="today" class="active">今日</button>
+        <button data-tab="manage">管理</button>
+        <button data-tab="grab">抓取</button>
+        <button data-tab="stats">统计</button>
+        <button data-tab="sync">同步</button>
+        <button data-tab="settings">设置</button>
+    </nav>
+
+    <!-- 学习全屏 -->
+    <div id="studyOverlay" class="overlay hidden">
+        <div class="study-top">
+            <span id="studyInfo"></span>
+            <span id="studyProgress"></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="studyFill" style="width:0%"></div></div>
+        <div class="card-area" id="cardArea">
+            <div class="card-cat" id="cardCat"></div>
+            <div class="card-text" id="cardText"></div>
+            <div class="card-meta" id="cardMeta"></div>
+        </div>
+        <div class="flip-hint" id="flipHint">点击卡片显示答案</div>
+        <div class="rating-row hidden" id="ratingRow">
+            <button class="r0" data-rating="0">忘记</button>
+            <button class="r1" data-rating="1">模糊</button>
+            <button class="r2" data-rating="2">认识</button>
+            <button class="r3" data-rating="3">记住</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn secondary" id="btnQuit" style="flex:1">提前结束</button>
+        </div>
+    </div>
+
+    <div id="modalRoot"></div>
+
+    <script src="js/core.js"></script>
+    <script src="js/packs.js"></script>
+    <script src="js/grabber.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
